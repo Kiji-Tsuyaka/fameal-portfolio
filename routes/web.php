@@ -41,6 +41,8 @@ Route::post('/reviews/{review}/like/ajax', [ReviewLikeController::class, 'toggle
 
 Route::middleware(['auth.any'])->group(function () {
     Route::get('/spot/create', [SpotController::class, 'create'])->name('spot.create');
+    Route::get('/spot/confirm', fn () => redirect()->route('spot.create'));
+    Route::get('/spot/register', fn () => redirect()->route('spot.create'));
     Route::post('/spot/confirm', [SpotController::class, 'confirm'])->name('spot.confirm');
     Route::post('/spot/back', [SpotController::class, 'back'])->name('spot.back');
     Route::post('/upload-temp', [SpotController::class, 'uploadTemp'])->name('spot.upload_temp');
