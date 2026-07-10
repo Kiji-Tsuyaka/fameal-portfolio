@@ -18,8 +18,8 @@ class SpotRegistrationServiceTest extends TestCase
 
     public function test_custom_tag_is_created_with_category_when_spot_is_saved(): void
     {
-        Storage::fake('local');
-        Storage::put('public/tmp/main.jpg', 'fake image');
+        Storage::fake('public');
+        Storage::disk('public')->put('tmp/main.jpg', 'fake image');
 
         $user = User::factory()->create();
         $genre = Genre::create(['name' => 'カフェ']);
@@ -42,8 +42,8 @@ class SpotRegistrationServiceTest extends TestCase
 
     public function test_tag_controller_and_spot_registration_use_same_sort_order_rule(): void
     {
-        Storage::fake('local');
-        Storage::put('public/tmp/main.jpg', 'fake image');
+        Storage::fake('public');
+        Storage::disk('public')->put('tmp/main.jpg', 'fake image');
 
         $user = User::factory()->create();
         $genre = Genre::create(['name' => 'カフェ']);
@@ -79,8 +79,8 @@ class SpotRegistrationServiceTest extends TestCase
 
     public function test_unknown_tag_without_category_is_not_created(): void
     {
-        Storage::fake('local');
-        Storage::put('public/tmp/main.jpg', 'fake image');
+        Storage::fake('public');
+        Storage::disk('public')->put('tmp/main.jpg', 'fake image');
 
         $user = User::factory()->create();
         $genre = Genre::create(['name' => 'カフェ']);
@@ -99,8 +99,8 @@ class SpotRegistrationServiceTest extends TestCase
 
     public function test_promoted_main_image_is_deleted_when_spot_registration_fails(): void
     {
-        Storage::fake('local');
-        Storage::put('public/tmp/main.jpg', 'fake image');
+        Storage::fake('public');
+        Storage::disk('public')->put('tmp/main.jpg', 'fake image');
 
         $user = User::factory()->create();
 
@@ -114,14 +114,14 @@ class SpotRegistrationServiceTest extends TestCase
             $this->fail('Spot registration should fail.');
         } catch (\Throwable) {
             $this->assertDatabaseCount('spots', 0);
-            Storage::assertMissing('public/images/main.jpg');
+            Storage::disk('public')->assertMissing('images/main.jpg');
         }
     }
 
     public function test_promoted_category_images_are_deleted_when_later_image_promotion_fails(): void
     {
-        Storage::fake('local');
-        Storage::put('public/tmp/category/gaikan/first.jpg', 'fake image');
+        Storage::fake('public');
+        Storage::disk('public')->put('tmp/category/gaikan/first.jpg', 'fake image');
 
         try {
             app(SpotImageService::class)->promoteCategoryImages([
@@ -133,7 +133,7 @@ class SpotRegistrationServiceTest extends TestCase
 
             $this->fail('Category image promotion should fail.');
         } catch (\Throwable) {
-            Storage::assertMissing('public/images/category/gaikan/first.jpg');
+            Storage::disk('public')->assertMissing('images/category/gaikan/first.jpg');
         }
     }
 }

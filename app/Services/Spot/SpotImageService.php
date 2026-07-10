@@ -56,14 +56,14 @@ class SpotImageService
         $this->ensureTemporaryPath($path, 'main_image_path');
 
         $filename = basename($path);
-        $from = 'public/' . $path;
-        $to = 'public/images/' . $filename;
+        $from = $path;
+        $to = 'images/' . $filename;
 
-        if (!Storage::move($from, $to)) {
+        if (!Storage::disk('public')->move($from, $to)) {
             throw new RuntimeException('メイン画像の保存に失敗しました。');
         }
 
-        $this->chmodPublicPath('public/images');
+        $this->chmodPublicPath('images');
         $this->chmodPublicPath($to);
 
         return 'images/' . $filename;
@@ -76,25 +76,25 @@ class SpotImageService
         try {
             foreach ($categoryImages as $category => $paths) {
                 $slug = $this->categorySlug($category);
-                $dirPath = 'public/images/category/' . $slug;
-                Storage::makeDirectory($dirPath);
+                $dirPath = 'images/category/' . $slug;
+                Storage::disk('public')->makeDirectory($dirPath);
                 $this->chmodPublicPath($dirPath);
 
                 foreach ((array) $paths as $tmpPath) {
                     $this->ensureTemporaryPath($tmpPath, 'category_images_path');
 
                     $filename = basename($tmpPath);
-                    $from = 'public/' . $tmpPath;
+                    $from = $tmpPath;
                     $to = $dirPath . '/' . $filename;
 
-                    if (!Storage::move($from, $to)) {
+                    if (!Storage::disk('public')->move($from, $to)) {
                         throw new RuntimeException('カテゴリ画像の保存に失敗しました。');
                     }
 
                     $this->chmodPublicPath($to);
 
                     $promoted[] = [
-                        'image_path' => 'images/category/' . $slug . '/' . $filename,
+                        'image_path' => $to,
                         'category' => $category,
                     ];
                 }
@@ -117,7 +117,7 @@ class SpotImageService
         })));
 
         foreach ($safePaths as $path) {
-            Storage::delete('public/' . $path);
+            Storage::disk('public')->delete($path);
         }
     }
 
@@ -130,7 +130,7 @@ class SpotImageService
     // hiddenで渡されたパスが改ざんされていないか、本保存前に必ず確認します。
     private function ensureTemporaryPath(string $path, string $attribute): void
     {
-        if (!str_starts_with($path, 'tmp/') || str_contains($path, '..') || !Storage::exists('public/' . $path)) {
+        if (!str_starts_with($path, 'tmp/') || str_contains($path, '..') || !Storage::disk('public')->exists($path)) {
             throw ValidationException::withMessages([
                 $attribute => 'アップロード画像の指定が正しくありません',
             ]);
@@ -140,7 +140,7 @@ class SpotImageService
     // ローカル/Docker環境で画像がブラウザ表示できるよう、保存後に権限を整えます。
     private function chmodPublicPath(string $path): void
     {
-        $fullPath = storage_path('app/' . $path);
+        $fullPath = storage_path('app/public/' . $path);
 
         if (file_exists($fullPath)) {
             chmod($fullPath, 0755);
